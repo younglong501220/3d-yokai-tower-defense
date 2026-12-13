@@ -1,3 +1,4 @@
+import { gamePause } from '../pauseControl';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
@@ -1587,8 +1588,11 @@ export class YokaiGameEngine {
 
     const rawDt = Math.min(this.clock.getDelta(), 0.05);
     const dt = rawDt * this.speedMultiplier;
-    this.totalTime += dt;
-    this.updateGame(dt);
+    // 暫停中只畫面、不更新（時鐘照走，繼續時不會一口氣跳很多時間）
+    if (!gamePause.isPaused()) {
+      this.totalTime += dt;
+      this.updateGame(dt);
+    }
     this.renderer.render(this.scene, this.camera);
 
     if (this.isSoftwareGl) {
@@ -1597,6 +1601,11 @@ export class YokaiGameEngine {
       this.frameId = requestAnimationFrame(this.tick);
     }
   };
+
+  /** 給暫停功能判斷：遊戲已結束時不能暫停 */
+  public getSnapshotGameOver(): boolean {
+    return this.gameOver;
+  }
 
   private emitState(): void {
     const t = this.selectedTower;

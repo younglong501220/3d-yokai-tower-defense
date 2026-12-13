@@ -1,3 +1,4 @@
+import { gamePause } from './pauseControl';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpCircle,
@@ -139,6 +140,11 @@ export default function App() {
 
     engineRef.current = engine;
 
+    // 暫停鈕、P／Esc、切換分頁自動暫停（遊戲結束時不顯示）
+    const unmountPause = gamePause.mount({
+      canPause: () => !engine.getSnapshotGameOver(),
+    });
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'h' || e.key === 'H') {
         setDockCollapsed((prev) => !prev);
@@ -157,6 +163,7 @@ export default function App() {
       if (achievementTimerRef.current !== null) {
         window.clearTimeout(achievementTimerRef.current);
       }
+      unmountPause();
       engine.dispose();
       engineRef.current = null;
     };
